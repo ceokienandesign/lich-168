@@ -352,12 +352,15 @@ $('dlCsv').onclick=()=>{const a=wk(),q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   for(let r=0;r<48;r++){out+=[q(pad(Math.floor(r/2))+':'+(r%2?'30':'00')),...DAYS.map((_,d)=>{const v=a[d*48+r];return q(v.q?QN[v.q]+(v.t?' · '+v.t:''):v.t)})].join(',')+'\n'}
   const o=hours(a);out+='\n'+[['Tổng giờ',''],...Q.slice(0,5).map(x=>[QN[x.k],o[x.k]]),['Chưa tô',o['']]].map(r=>r.map(q).join(',')).join('\n');
   dl(tag()+'.csv',out,'text/csv;charset=utf-8',1);msg('Đã tải file Excel của tuần này.')};
-$('dlIcs').onclick=()=>{const a=wk(),f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00',e=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m);
-  let L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lich 168//VI','CALSCALE:GREGORIAN'],n=0;
+$('dlIcs').onclick=()=>{const a=wk(),f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00',e=s=>String(s).replace(/[\;,]/g,m=>'\\'+m);
+  const z=new Date(),stamp=z.getUTCFullYear()+pad(z.getUTCMonth()+1)+pad(z.getUTCDate())+'T'+pad(z.getUTCHours())+pad(z.getUTCMinutes())+pad(z.getUTCSeconds())+'Z';
+  const fold=l=>{const out=[];let cur='',len=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(len+b>73){out.push(cur);cur=' '+ch;len=1+b}else{cur+=ch;len+=b}}out.push(cur);return out.join('\r\n')};
+  let L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lich 168//VI','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Lịch 168','X-WR-TIMEZONE:Asia/Ho_Chi_Minh',
+    'BEGIN:VTIMEZONE','TZID:Asia/Ho_Chi_Minh','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:+0700','TZOFFSETTO:+0700','TZNAME:+07','END:STANDARD','END:VTIMEZONE'],n=0;
   for(let d=0;d<7;d++){let i=0;while(i<48){const v=a[d*48+i];let j=i+1;while(j<48&&a[d*48+j].q===v.q&&a[d*48+j].t===v.t)j++;
-    if(v.q&&v.q!=='n'||v.t&&v.q!=='n'){const day=addD(cur,d),s=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,i*30),en=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,j*30);
-      L.push('BEGIN:VEVENT','UID:'+ymd(cur)+'-'+d+'-'+i+'@lich168','DTSTAMP:'+f(new Date()),'DTSTART:'+f(s),'DTEND:'+f(en),'SUMMARY:'+e(v.t||QN[v.q]),'DESCRIPTION:'+e(QN[v.q]),'END:VEVENT');n++}i=j}}
-  L.push('END:VCALENDAR');dl(tag()+'.ics',L.join('\r\n'),'text/calendar;charset=utf-8');msg('Đã tải '+n+' khối việc (không gồm ngủ, ăn uống, di chuyển). Mở Google Calendar → Cài đặt → Nhập để đưa vào lịch.')};
+    if(v.q!=='n'&&(v.q||v.t)){const day=addD(cur,d),s=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,i*30),en=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,j*30);
+      L.push('BEGIN:VEVENT','UID:lich168-'+ymd(cur)+'-'+d+'-'+i+'@github.io','DTSTAMP:'+stamp,'DTSTART;TZID=Asia/Ho_Chi_Minh:'+f(s),'DTEND;TZID=Asia/Ho_Chi_Minh:'+f(en),'SUMMARY:'+e(v.t||QN[v.q]),'DESCRIPTION:'+e(QN[v.q]),'END:VEVENT');n++}i=j}}
+  L.push('END:VCALENDAR');dl(tag()+'.ics',L.map(fold).join('\r\n')+'\r\n','text/calendar;charset=utf-8');msg('Đã tải '+n+' khối việc (không gồm ngủ, ăn uống, di chuyển). Để vào Google Calendar: mở calendar.google.com → Cài đặt → Nhập và xuất → Nhập, chọn file vừa tải.')};
 $('dlPrint').onclick=()=>window.print();
 
 // sao lưu
