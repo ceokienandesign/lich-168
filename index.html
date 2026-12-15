@@ -275,7 +275,7 @@ function trend(){
   const ck=ymd(cur);if(!ks.includes(ck))ks.push(ck),ks.sort();
   const vals=ks.map(k=>hours(db.weeks[k]||blank())[2]),mx=Math.max(db.goal||0,...vals,1);
   $('trend').innerHTML=ks.map((k,i)=>{const d=parseYmd(k);return `<div class="${k===ck?'cur':''}"><b>${fmt(vals[i])}</b><i style="height:${vals[i]/mx*100}%"></i>${d.getDate()}/${d.getMonth()+1}</div>`}).join('');
-  if(ks.length>1){const p=ks.indexOf(ck);if(p>0){const df=vals[p]-vals[p-1];$('trendNote').textContent=df>0?`Tăng ${fmt(df)} giờ Ô 2 so với tuần trước.`:df<0?`Giảm ${fmt(-df)} giờ Ô 2 so với tuần trước.`:'Giữ nguyên giờ Ô 2 so với tuần trước.'}}
+  $('trendNote').textContent='Con số này cho biết chị đang tiến hay giậm chân.';if(ks.length>1){const p=ks.indexOf(ck);if(p>0){const df=vals[p]-vals[p-1];$('trendNote').textContent=df>0?`Tăng ${fmt(df)} giờ Ô 2 so với tuần trước.`:df<0?`Giảm ${fmt(-df)} giờ Ô 2 so với tuần trước.`:'Giữ nguyên giờ Ô 2 so với tuần trước.'}}
 }
 function label(){const e=addD(cur,6);$('wkLabel').textContent=`${cur.getDate()}/${cur.getMonth()+1} – ${e.getDate()}/${e.getMonth()+1}/${e.getFullYear()}`}
 function go(d){cur=d;label();build()}
