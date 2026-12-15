@@ -134,6 +134,9 @@ aside h2{font-size:22px;margin-bottom:10px}
         <button id="loadTpl">Nạp lịch mẫu</button>
         <button id="icsBtn">Nhập tệp .ics từ Google Calendar</button>
         <input type="file" id="ics" accept=".ics,text/calendar">
+        <button id="dlCsv">Tải tuần này về Excel (.csv)</button>
+        <button id="dlIcs">Tải tuần này cho Google Calendar (.ics)</button>
+        <button id="dlPrint">In / lưu PDF</button>
         <button id="ghBtn">Đồng bộ GitHub</button>
         <button id="exportBtn">Sao lưu / khôi phục dữ liệu</button>
         <button id="clear">Xóa tuần này</button>
@@ -339,6 +342,23 @@ function importIcs(txt){
       let ok=false;if(r.FREQ==='DAILY')ok=days%iv===0;else if(r.FREQ==='WEEKLY'){const wks=Math.floor(days/7);ok=(by?by.includes(s.getDay()):s.getDay()===x.s.getDay())&&(Math.round((monday(s)-monday(x.s))/6048e5)%iv===0)}
       if(ok)put(+s,+s+dur,x.t)}});
   if(touched){save();paint()}return n}
+
+// tải về
+const QN={1:'Ô 1 Giải quyết',2:'Ô 2 Đầu tư',3:'Ô 3 Uỷ quyền',4:'Ô 4 Cắt bỏ',n:'Nền tảng','':''};
+function dl(name,text,type,bom){const b=new Blob([(bom?'\ufeff':'')+text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+const tag=()=>'LICH-168-'+ymd(cur);
+$('dlCsv').onclick=()=>{const a=wk(),q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  let out=['Giờ',...DAYS.map((d,i)=>d+' '+addD(cur,i).getDate()+'/'+(addD(cur,i).getMonth()+1))].map(q).join(',')+'\n';
+  for(let r=0;r<48;r++){out+=[q(pad(Math.floor(r/2))+':'+(r%2?'30':'00')),...DAYS.map((_,d)=>{const v=a[d*48+r];return q(v.q?QN[v.q]+(v.t?' · '+v.t:''):v.t)})].join(',')+'\n'}
+  const o=hours(a);out+='\n'+[['Tổng giờ',''],...Q.slice(0,5).map(x=>[QN[x.k],o[x.k]]),['Chưa tô',o['']]].map(r=>r.map(q).join(',')).join('\n');
+  dl(tag()+'.csv',out,'text/csv;charset=utf-8',1);msg('Đã tải file Excel của tuần này.')};
+$('dlIcs').onclick=()=>{const a=wk(),f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00',e=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m);
+  let L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lich 168//VI','CALSCALE:GREGORIAN'],n=0;
+  for(let d=0;d<7;d++){let i=0;while(i<48){const v=a[d*48+i];let j=i+1;while(j<48&&a[d*48+j].q===v.q&&a[d*48+j].t===v.t)j++;
+    if(v.q&&v.q!=='n'||v.t&&v.q!=='n'){const day=addD(cur,d),s=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,i*30),en=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,j*30);
+      L.push('BEGIN:VEVENT','UID:'+ymd(cur)+'-'+d+'-'+i+'@lich168','DTSTAMP:'+f(new Date()),'DTSTART:'+f(s),'DTEND:'+f(en),'SUMMARY:'+e(v.t||QN[v.q]),'DESCRIPTION:'+e(QN[v.q]),'END:VEVENT');n++}i=j}}
+  L.push('END:VCALENDAR');dl(tag()+'.ics',L.join('\r\n'),'text/calendar;charset=utf-8');msg('Đã tải '+n+' khối việc (không gồm ngủ, ăn uống, di chuyển). Mở Google Calendar → Cài đặt → Nhập để đưa vào lịch.')};
+$('dlPrint').onclick=()=>window.print();
 
 // sao lưu
 $('exportBtn').onclick=()=>{$('mdTxt').value=JSON.stringify(db);$('mData').classList.add('on')};
